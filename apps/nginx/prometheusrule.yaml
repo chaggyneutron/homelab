@@ -1,0 +1,18 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: nginx-alerts
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: nginx
+      rules:
+        - alert: NginxReplicasUnavailable
+          expr: kube_deployment_status_replicas_unavailable{namespace="demo", deployment="nginx"} > 0
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: "nginx has unavailable replicas"
+            description: "Deployment nginx in demo has had unavailable replicas for more than 1 minute."
